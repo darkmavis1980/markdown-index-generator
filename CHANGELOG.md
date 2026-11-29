@@ -1,6 +1,17 @@
 # Changelog
 
-## [v3.3.3](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.3.2...v3.3.3)
+## [v3.4.0](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.3.3...v3.4.0)
+
+### Merged
+
+- Bugfix/maintenance update 291126 [`#92`](https://github.com/darkmavis1980/markdown-index-generator/pull/92)
+
+### Commits
+
+- feat: enhance tests for permalink generation and add Slugger class functionality [`f23eaed`](https://github.com/darkmavis1980/markdown-index-generator/commit/f23eaede0747171e22d33be9e602d31b189f5f1d)
+- feat: enhance permalink generation with Slugger class and improve string normalization [`dd50cb9`](https://github.com/darkmavis1980/markdown-index-generator/commit/dd50cb9f4eccaef2dd351f47a11ed7079479bf5e)
+
+## [v3.3.3](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.3.2...v3.3.3) - 2026-11-29
 
 ### Merged
 
