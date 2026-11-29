@@ -78,4 +78,29 @@ describe('MarkdownIndexGenerator', () => {
     expect(console.log).toHaveBeenCalledWith(`File ${output} saved!`);
     expect(process.exit).toHaveBeenCalledWith(0);
   });
+
+  it.each([
+    ['no headings', 'Just some text\nwith two lines and more content here\n'],
+    ['only an H1', '# Main Title\n\nParagraph one with a lot of text.\n\nParagraph two.\n'],
+  ])('should leave the source file untouched when it has %s', async (_, content) => {
+    const file = await createTempFile(content);
+
+    await MarkdownIndexGenerator(file);
+
+    expect(await fs.readFile(file, 'utf8')).toEqual(content);
+    expect(console.log).toHaveBeenCalledWith(`No headings found in ${file}, file not updated.`);
+    expect(process.exit).toHaveBeenCalledWith(0);
+  });
+
+  it('should leave the source file untouched and exit with an error when the index cannot be placed', async () => {
+    console.error = vi.fn();
+    const content = '# Main Title\n\nIntro text.\n\n### Only H3\n\nBody.\n';
+    const file = await createTempFile(content);
+
+    await MarkdownIndexGenerator(file);
+
+    expect(await fs.readFile(file, 'utf8')).toEqual(content);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Could not find where to add the index'));
+    expect(process.exit).toHaveBeenCalledWith(1);
+  });
 });

@@ -51,6 +51,14 @@ describe('tags.ts', () => {
       expect(result).toContain('<!-- index-start -->\n## Index\n\n- [Subtitle](#subtitle)\n<!-- index-end -->');
       expect(result).toContain('## Subtitle');
     });
+
+    it('should throw instead of mangling the content if the index tags cannot be placed', () => {
+      const mockContent = `# Some Title\n\nSome text\n### Only an H3\n`;
+
+      expect(() => replaceTag(mockContent, 'index', '## Index\n\n- [Only an H3](#only-an-h3)')).toThrow(
+        /Could not find where to add the index/,
+      );
+    });
   });
   describe('replaceBlock (Function)', () => {
     it('should remove the block from the content', () => {

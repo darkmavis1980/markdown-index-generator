@@ -273,6 +273,31 @@ describe('MarkdownParser (Class)', () => {
       expect(saved).toContain('- [Heading 2](#heading-2)');
     });
 
+    it('should not touch the file if there are no headings and no index tags', async () => {
+      const content = ['# Main Title', '', 'Some text'].join('\n');
+      const file = await createTempFile(content);
+      const parser = new MarkdownParser(file);
+      await parser.parse();
+      expect(parser.canReplaceOriginal()).toBe(false);
+      await parser.replaceOriginal();
+
+      expect(await fs.readFile(file, 'utf8')).toEqual(content);
+    });
+
+    it('should empty an existing index if there are no headings left', async () => {
+      const file = await createTempFile(
+        ['# Main Title', '', '<!-- index-start -->', '- [Old](#old)', '<!-- index-end -->', '', 'Some text'].join('\n'),
+      );
+      const parser = new MarkdownParser(file);
+      await parser.parse();
+      expect(parser.canReplaceOriginal()).toBe(true);
+      await parser.replaceOriginal();
+
+      const updated = await fs.readFile(file, 'utf8');
+      expect(updated).not.toContain('- [Old](#old)');
+      expect(updated).toContain('<!-- index-start -->\n## Index\n\n\n<!-- index-end -->\n\nSome text');
+    });
+
     it('should throw an error if the file cannot be written', async () => {
       const parser = new MarkdownParser(mockFile);
       await parser.parse();
@@ -313,6 +338,31 @@ describe('MarkdownParser (Class)', () => {
       expect(updated).toContain('<!-- index-start -->');
       expect(updated).toContain('- [Heading 2](#heading-2)');
       expect(updated).toContain('<!-- index-end -->');
+    });
+
+    it('should not touch the file if there are no headings and no index tags', async () => {
+      const content = ['# Main Title', '', 'Some text'].join('\n');
+      const file = await createTempFile(content);
+      const parser = new MarkdownParser(file);
+      await parser.parse();
+      expect(parser.canReplaceOriginal()).toBe(false);
+      await parser.replaceOriginal();
+
+      expect(await fs.readFile(file, 'utf8')).toEqual(content);
+    });
+
+    it('should empty an existing index if there are no headings left', async () => {
+      const file = await createTempFile(
+        ['# Main Title', '', '<!-- index-start -->', '- [Old](#old)', '<!-- index-end -->', '', 'Some text'].join('\n'),
+      );
+      const parser = new MarkdownParser(file);
+      await parser.parse();
+      expect(parser.canReplaceOriginal()).toBe(true);
+      await parser.replaceOriginal();
+
+      const updated = await fs.readFile(file, 'utf8');
+      expect(updated).not.toContain('- [Old](#old)');
+      expect(updated).toContain('<!-- index-start -->\n## Index\n\n\n<!-- index-end -->\n\nSome text');
     });
 
     it('should throw an error if the file cannot be written', async () => {
