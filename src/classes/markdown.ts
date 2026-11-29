@@ -168,11 +168,28 @@ export class MarkdownParser {
   }
 
   /**
-   * Replace the original source file by adding the index between the custom tags
+   * Check if the source file should be updated: it needs headings to index, or the index tags
+   * to be already in the document (so an outdated index can be emptied)
+   * @returns True if replaceOriginal will update the file
+   */
+  canReplaceOriginal(): boolean {
+    return (
+      this.links.length > 0 ||
+      (this.fileCache.includes(`<!-- ${INDEX_TAG}-start -->`) && this.fileCache.includes(`<!-- ${INDEX_TAG}-end -->`))
+    );
+  }
+
+  /**
+   * Replace the original source file by adding the index between the custom tags.
+   * The file is left untouched if there are no headings and no index tags
    * @returns void
    * @throws An Error exception
    */
   async replaceOriginal(): Promise<void> {
+    if (!this.canReplaceOriginal()) {
+      this.fileCache = '';
+      return;
+    }
     try {
       const data = `${this.title}${this.links.join('\n')}`;
       const fileData = replaceTag(this.fileCache, INDEX_TAG, data);
