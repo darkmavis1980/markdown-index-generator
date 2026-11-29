@@ -1,6 +1,16 @@
 # Changelog
 
-## [v3.3.2](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.3.1...v3.3.2)
+## [v3.3.3](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.3.2...v3.3.3)
+
+### Merged
+
+- Bugfix/maintenance update 031126 [`#89`](https://github.com/darkmavis1980/markdown-index-generator/pull/89)
+
+### Commits
+
+- chore: update dependencies to latest versions [`463a7b4`](https://github.com/darkmavis1980/markdown-index-generator/commit/463a7b4a4d4df0c94aa2a2c49eb1a89823f6379b)
+
+## [v3.3.2](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.3.1...v3.3.2) - 2026-11-03
 
 ### Commits
 
