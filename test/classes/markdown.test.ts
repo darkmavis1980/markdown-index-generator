@@ -1,6 +1,6 @@
-import { promises as fs } from 'fs';
-import os from 'os';
-import path from 'path';
+import { promises as fs } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { vi } from 'vitest';
 import { MarkdownParser } from '../../src/classes/markdown.js';
 
@@ -164,6 +164,34 @@ describe('MarkdownParser (Class)', () => {
       expect(result[0]).toEqual('- [Heading 1](#heading-1)');
       expect(result[1]).toEqual('  - [Heading 2](#heading-2)');
     });
+    it('should only count the leading hashes for the indentation', () => {
+      const parser = new MarkdownParser(mockFile);
+      const result = parser.parseHeadings(['## C# basics', '### Setup', '### F# and C#']);
+      expect(result).toEqual(['- [C# basics](#c-basics)', '  - [Setup](#setup)', '  - [F# and C#](#f-and-c)']);
+    });
+
+    it('should not strip dashes from non numbered headings', () => {
+      const parser = new MarkdownParser(mockFile);
+      const result = parser.parseHeadings(['## A - B', '## - Leading dash']);
+      expect(result).toEqual(['- [A - B](#a---b)', '- [- Leading dash](#--leading-dash)']);
+    });
+
+    it('should keep unicode letters in the permalinks', () => {
+      const parser = new MarkdownParser(mockFile);
+      const result = parser.parseHeadings(['## Café au lait', '## Überblick', '## 日本語']);
+      expect(result).toEqual(['- [Café au lait](#café-au-lait)', '- [Überblick](#überblick)', '- [日本語](#日本語)']);
+    });
+
+    it('should add a numeric suffix to duplicate permalinks', () => {
+      const parser = new MarkdownParser(mockFile);
+      const result = parser.parseHeadings(['## Example', '## Example', '### Example', '## Example 1']);
+      expect(result).toEqual([
+        '- [Example](#example)',
+        '- [Example](#example-1)',
+        '  - [Example](#example-2)',
+        '- [Example 1](#example-1-1)',
+      ]);
+    });
   });
 
   describe('parse', () => {
@@ -190,6 +218,26 @@ describe('MarkdownParser (Class)', () => {
     it('should ignore the headings inside of a code block', async () => {
       const file = await createTempFile(
         ['# Main Title', '', '## Real Heading', '', '```md', '## Fake Heading', '```', '', '## Another Real'].join(
+          '\n',
+        ),
+      );
+      const parser = new MarkdownParser(file);
+      const result = await parser.parse();
+      expect(result).toEqual(['- [Real Heading](#real-heading)', '- [Another Real](#another-real)']);
+    });
+
+    it('should ignore the headings inside of a tilde code block', async () => {
+      const file = await createTempFile(
+        ['## Real Heading', '', '~~~bash', '## Fake Heading', '~~~', '', '## Another Real'].join('\n'),
+      );
+      const parser = new MarkdownParser(file);
+      const result = await parser.parse();
+      expect(result).toEqual(['- [Real Heading](#real-heading)', '- [Another Real](#another-real)']);
+    });
+
+    it('should only close a code block with a matching fence', async () => {
+      const file = await createTempFile(
+        ['## Real Heading', '', '````md', '```', '## Fake Heading', '~~~', '```', '````', '', '## Another Real'].join(
           '\n',
         ),
       );

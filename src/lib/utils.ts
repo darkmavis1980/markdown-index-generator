@@ -13,7 +13,29 @@ export function stringToPermalink(string: string): string {
     .replace(/\s+/g, ' ') // Replace multiple whitespaces with a single space
     .replace(/(-)+\1+/g, '')
     .replace(/\s/g, '-')
-    .replace(/[^a-zA-Z0-9-_]/g, '')
+    .replace(/[^\p{L}\p{M}\p{N}_-]/gu, '') // Keep unicode letters, marks and numbers, like GitHub does
     .replace(/-$/, '') // remove trailing -
     .toLowerCase();
+}
+
+/**
+ * @description Keeps track of the generated permalinks, and makes duplicates unique by adding
+ * a numeric suffix like GitHub does, eg: "example", "example-1", "example-2"
+ */
+export class Slugger {
+  private occurrences = new Map<string, number>();
+
+  slug(permalink: string): string {
+    let result = permalink;
+    if (this.occurrences.has(permalink)) {
+      let count = this.occurrences.get(permalink) ?? 0;
+      do {
+        count++;
+        result = `${permalink}-${count}`;
+      } while (this.occurrences.has(result));
+      this.occurrences.set(permalink, count);
+    }
+    this.occurrences.set(result, 0);
+    return result;
+  }
 }

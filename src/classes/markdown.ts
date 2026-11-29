@@ -1,5 +1,5 @@
 import { promises as fs } from 'fs';
-import { stringToPermalink } from '../lib/utils.js';
+import { Slugger, stringToPermalink } from '../lib/utils.js';
 import { isFileValid } from '../lib/file.js';
 import { replaceTag } from '../lib/tags.js';
 import { INDEX_TAG } from '../constants.js';
@@ -90,18 +90,21 @@ export class MarkdownParser {
    */
   parseHeadings(links: string[]): string[] {
     const currentTitle = this.title.replace(/##\s/gim, '').toLocaleLowerCase().trim();
+    const slugger = new Slugger();
     return links
       .map(heading => {
-        const textHeading: string = heading.replace(/\s+/g, ' ').replace(/#{2,5}\s/, '');
+        const textHeading: string = heading.replace(/\s+/g, ' ').replace(/^#+\s/, '');
+        const linkPermalink = slugger.slug(stringToPermalink(textHeading));
         if (textHeading.toLocaleLowerCase() === 'index' || textHeading.toLocaleLowerCase() === currentTitle) {
           return '';
         }
 
-        const hashes = (heading.match(/#/g) || []).length;
+        // Only count the leading hashes, so that titles like "C# basics" don't affect the indentation
+        const hashes = heading.match(/^#*/)?.[0].length ?? 0;
         const indents = hashes <= 2 ? 0 : hashes - 2;
         const listStyle = this.getListStyle(textHeading);
-        const linkText = textHeading.replace(listStyle, '');
-        const linkPermalink = stringToPermalink(textHeading);
+        // Only numbered headings carry their list marker in the text, so only strip it for those
+        const linkText = listStyle === '- ' ? textHeading : textHeading.slice(listStyle.length);
         const link = `${'  '.repeat(indents)}${listStyle}[${linkText}](#${linkPermalink})`;
         return link;
       })
@@ -120,12 +123,19 @@ export class MarkdownParser {
       this.fileCache = decoded;
       const lines = decoded.replace(/\r\n|\r/g, '\n').split('\n');
       const markdown: string[] = [];
-      let inCodeBlock = false;
+      // The fence that opened the current code block (e.g. "```" or "~~~~"), or null if not in a code block
+      let openFence: string | null = null;
       for (const line of lines) {
-        if (line.trim().startsWith('```')) {
-          inCodeBlock = !inCodeBlock;
-        } else if (!inCodeBlock) {
-          markdown.push(line);
+        const fence = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+        if (openFence === null) {
+          if (fence && !(fence[1][0] === '`' && fence[2].includes('`'))) {
+            openFence = fence[1];
+          } else {
+            markdown.push(line);
+          }
+        } else if (fence && fence[1][0] === openFence[0] && fence[1].length >= openFence.length && !fence[2].trim()) {
+          // A closing fence must use the same character, be at least as long, and have no info string
+          openFence = null;
         }
       }
       const links = this.getHeadings(markdown);
