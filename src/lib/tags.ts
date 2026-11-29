@@ -1,26 +1,32 @@
 import { INDEX_TAG } from '../constants.js';
 
 /**
- * Tries to the first H2 title and adds the index tag right before it
+ * Finds the first heading that can be part of the index (H2 to H6), skipping fenced code blocks,
+ * and adds the index tags right before it
  * @param text The text to process
- * @returns The updated text
+ * @returns The updated text, or the original text if there is no such heading
  */
 export const findFirstParagraph = (text: string): string => {
-  const regex = /^(##\s.+)(\n{1,3})/gm;
-  const match = regex.exec(text);
-
-  if (!match) {
-    return text;
+  // The fence that opened the current code block (e.g. "```" or "~~~~"), or null if not in a code block
+  let openFence: string | null = null;
+  let offset = 0;
+  for (const rawLine of text.split('\n')) {
+    const line = rawLine.replace(/\r$/, '');
+    const fence = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+    if (openFence === null) {
+      if (fence && !(fence[1][0] === '`' && fence[2].includes('`'))) {
+        openFence = fence[1];
+      } else if (/^#{2,6}\s+\S/.test(line)) {
+        return `${text.slice(0, offset)}<!-- ${INDEX_TAG}-start -->\n<!-- ${INDEX_TAG}-end -->\n\n${text.slice(offset)}`;
+      }
+    } else if (fence && fence[1][0] === openFence[0] && fence[1].length >= openFence.length && !fence[2].trim()) {
+      // A closing fence must use the same character, be at least as long, and have no info string
+      openFence = null;
+    }
+    offset += rawLine.length + 1;
   }
 
-  const matchStart = match.index;
-  const matchEnd = match.index + match[0].length;
-
-  const beforeMatch = text.substring(0, matchStart);
-  const headingAndNewlines = match[0];
-  const afterMatch = text.substring(matchEnd);
-
-  return `${beforeMatch}<!-- ${INDEX_TAG}-start -->\n<!-- ${INDEX_TAG}-end -->\n\n${headingAndNewlines}${afterMatch}`;
+  return text;
 };
 
 /**
@@ -41,7 +47,7 @@ export const replaceTag = (source: string, tag: string, content: string): string
       source = findFirstParagraph(source);
       tagStartPosition = source.indexOf(start);
       tagEndPosition = source.indexOf(end);
-      // No H2 heading to place the tags before, so bail out instead of slicing the content with -1 indexes
+      // No heading to place the tags before, so bail out instead of slicing the content with -1 indexes
       if (tagStartPosition === -1 || tagEndPosition === -1) {
         throw new Error(
           `Could not find where to add the index, add the <!-- ${tag}-start --> and <!-- ${tag}-end --> tags in the document!`,
