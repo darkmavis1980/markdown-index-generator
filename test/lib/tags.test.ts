@@ -20,10 +20,45 @@ describe('tags.ts', () => {
       expect(result).not.toContain('## C### D');
     });
 
-    it('should return the text untouched if there is no H2 heading', () => {
-      const mockContent = `# Some title\n\nA paragraph\n### Only an H3\n`;
+    it('should return the text untouched if there are no headings below the H1', () => {
+      const mockContent = `# Some title\n\nA paragraph\n`;
 
       expect(findFirstParagraph(mockContent)).toEqual(mockContent);
+    });
+
+    it('should add the index tag before the first H3 if there is no H2 heading', () => {
+      const mockContent = `# Some title\n\nA paragraph\n\n### Only an H3\n`;
+
+      expect(findFirstParagraph(mockContent)).toEqual(
+        `# Some title\n\nA paragraph\n\n<!-- index-start -->\n<!-- index-end -->\n\n### Only an H3\n`,
+      );
+    });
+
+    it('should skip the headings inside of code blocks', () => {
+      const mockContent = [
+        '# Some title',
+        '',
+        '```md',
+        '## Fake heading',
+        '```',
+        '',
+        '~~~~',
+        '~~~',
+        '## Another fake heading',
+        '~~~~',
+        '',
+        '## Real heading',
+      ].join('\n');
+
+      const result = findFirstParagraph(mockContent);
+      expect(result).toContain('<!-- index-start -->\n<!-- index-end -->\n\n## Real heading');
+      expect(result.match(/index-start/g)).toHaveLength(1);
+    });
+
+    it('should handle windows line endings', () => {
+      const mockContent = `# Some title\r\n\r\n\`\`\`\r\n## Fake\r\n\`\`\`\r\n\r\n## Real\r\n`;
+
+      expect(findFirstParagraph(mockContent)).toContain('<!-- index-start -->\n<!-- index-end -->\n\n## Real');
     });
   });
 
@@ -53,9 +88,9 @@ describe('tags.ts', () => {
     });
 
     it('should throw instead of mangling the content if the index tags cannot be placed', () => {
-      const mockContent = `# Some Title\n\nSome text\n### Only an H3\n`;
+      const mockContent = `# Some Title\n\n\`\`\`md\n## Only in a code block\n\`\`\`\n`;
 
-      expect(() => replaceTag(mockContent, 'index', '## Index\n\n- [Only an H3](#only-an-h3)')).toThrow(
+      expect(() => replaceTag(mockContent, 'index', '## Index\n\n- [Some link](#some-link)')).toThrow(
         /Could not find where to add the index/,
       );
     });
