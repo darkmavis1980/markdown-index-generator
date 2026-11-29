@@ -41,6 +41,12 @@ export const replaceTag = (source: string, tag: string, content: string): string
       source = findFirstParagraph(source);
       tagStartPosition = source.indexOf(start);
       tagEndPosition = source.indexOf(end);
+      // No H2 heading to place the tags before, so bail out instead of slicing the content with -1 indexes
+      if (tagStartPosition === -1 || tagEndPosition === -1) {
+        throw new Error(
+          `Could not find where to add the index, add the <!-- ${tag}-start --> and <!-- ${tag}-end --> tags in the document!`,
+        );
+      }
     } else {
       throw new Error(`You must add the ${tag} tags in the document!`);
     }
