@@ -1,6 +1,12 @@
 # Changelog
 
-## [v3.4.1](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.0...v3.4.1)
+## [v3.4.2](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.1...v3.4.2)
+
+### Commits
+
+- fix: enhance line ending handling in findFirstParagraph function and add corresponding test [`9e233d1`](https://github.com/darkmavis1980/markdown-index-generator/commit/9e233d1e496395bc5c8c7402b9596a8066e52f68)
+
+## [v3.4.1](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.0...v3.4.1) - 2026-11-29
 
 ### Merged
 
