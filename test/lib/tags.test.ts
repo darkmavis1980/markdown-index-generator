@@ -55,6 +55,14 @@ describe('tags.ts', () => {
       expect(result.match(/index-start/g)).toHaveLength(1);
     });
 
+    it('should handle CR-only line endings', () => {
+      const mockContent = `# Title\r\r\`\`\`\r## Fake\r\`\`\`\r\r### Real heading\rBody\r`;
+
+      expect(findFirstParagraph(mockContent)).toEqual(
+        `# Title\r\r\`\`\`\r## Fake\r\`\`\`\r\r<!-- index-start -->\n<!-- index-end -->\n\n### Real heading\rBody\r`,
+      );
+    });
+
     it('should handle windows line endings', () => {
       const mockContent = `# Some title\r\n\r\n\`\`\`\r\n## Fake\r\n\`\`\`\r\n\r\n## Real\r\n`;
 

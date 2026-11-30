@@ -9,9 +9,12 @@ import { INDEX_TAG } from '../constants.js';
 export const findFirstParagraph = (text: string): string => {
   // The fence that opened the current code block (e.g. "```" or "~~~~"), or null if not in a code block
   let openFence: string | null = null;
-  let offset = 0;
-  for (const rawLine of text.split('\n')) {
-    const line = rawLine.replace(/\r$/, '');
+  // Match each line with its line break, supporting LF, CRLF and CR-only line endings like MarkdownParser.parse()
+  const lineRegex = /([^\r\n]*)(?:\r\n|\r|\n|$)/g;
+  let match: RegExpExecArray | null;
+  while ((match = lineRegex.exec(text)) !== null && match[0] !== '') {
+    const offset = match.index;
+    const line = match[1];
     const fence = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
     if (openFence === null) {
       if (fence && !(fence[1][0] === '`' && fence[2].includes('`'))) {
@@ -23,7 +26,6 @@ export const findFirstParagraph = (text: string): string => {
       // A closing fence must use the same character, be at least as long, and have no info string
       openFence = null;
     }
-    offset += rawLine.length + 1;
   }
 
   return text;
