@@ -92,15 +92,25 @@ describe('MarkdownIndexGenerator', () => {
     expect(process.exit).toHaveBeenCalledWith(0);
   });
 
-  it('should leave the source file untouched and exit with an error when the index cannot be placed', async () => {
-    console.error = vi.fn();
-    const content = '# Main Title\n\nIntro text.\n\n### Only H3\n\nBody.\n';
-    const file = await createTempFile(content);
+  it('should add the index before the first H3 when there is no H2', async () => {
+    const file = await createTempFile('# Main Title\n\nIntro text.\n\n### Only H3\n\nBody.\n');
 
     await MarkdownIndexGenerator(file);
 
-    expect(await fs.readFile(file, 'utf8')).toEqual(content);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Could not find where to add the index'));
+    expect(await fs.readFile(file, 'utf8')).toEqual(
+      '# Main Title\n\nIntro text.\n\n<!-- index-start -->\n## Index\n\n  - [Only H3](#only-h3)\n<!-- index-end -->\n\n### Only H3\n\nBody.\n',
+    );
+    expect(process.exit).toHaveBeenCalledWith(0);
+  });
+
+  it('should exit with an error when the source file cannot be updated', async () => {
+    console.error = vi.fn();
+    const file = await createTempFile('# Main Title\n\n## Heading 2\n');
+    vi.spyOn(fs, 'writeFile').mockRejectedValueOnce(new Error('EACCES: permission denied'));
+
+    await MarkdownIndexGenerator(file);
+
+    expect(console.error).toHaveBeenCalledWith('Error: EACCES: permission denied');
     expect(process.exit).toHaveBeenCalledWith(1);
   });
 });

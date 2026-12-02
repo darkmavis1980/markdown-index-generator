@@ -1,6 +1,28 @@
 # Changelog
 
-## [v3.4.0](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.3.3...v3.4.0)
+## [v3.4.2](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.1...v3.4.2)
+
+### Commits
+
+- fix: enhance line ending handling in findFirstParagraph function and add corresponding test [`9e233d1`](https://github.com/darkmavis1980/markdown-index-generator/commit/9e233d1e496395bc5c8c7402b9596a8066e52f68)
+
+## [v3.4.1](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.0...v3.4.1) - 2026-11-29
+
+### Merged
+
+- Fix index indentation, labels, tilde code blocks and unicode/duplicate anchors [`#93`](https://github.com/darkmavis1980/markdown-index-generator/pull/93)
+
+### Commits
+
+- feat: enhance MarkdownParser and utils with Slugger for permalink management and improved heading parsing [`1e6b872`](https://github.com/darkmavis1980/markdown-index-generator/commit/1e6b872731d0924d50f8b4f0112aa95ad28bbb25)
+- fix: add tests to ensure files remain untouched when no headings or index tags are present [`71a2c9f`](https://github.com/darkmavis1980/markdown-index-generator/commit/71a2c9fa8ccc411a492d65ba981bf7916e330670)
+- fix: update tests to ensure index tags are correctly added before H3 when no H2 is present [`fc3b912`](https://github.com/darkmavis1980/markdown-index-generator/commit/fc3b912e5d025113e9ad40b1d0820265f64b847c)
+- fix: improve heading detection in findFirstParagraph function to support H2 to H6 [`8442a46`](https://github.com/darkmavis1980/markdown-index-generator/commit/8442a46b2d1df113f351602b9707e540fbf62a58)
+- fix: add checks to prevent overwriting original file when no headings or index tags are present [`1a3d340`](https://github.com/darkmavis1980/markdown-index-generator/commit/1a3d3407d140a32dee2785537268379e885c3021)
+- fix: handle case when no headings are found in Markdown file [`2e960f3`](https://github.com/darkmavis1980/markdown-index-generator/commit/2e960f343b8750bc2058c5d3e6fea6b42218034a)
+- fix: handle error when no H2 heading is found for index tags [`a5e5b99`](https://github.com/darkmavis1980/markdown-index-generator/commit/a5e5b99cba438777f4fdbc2e8422a79fa02f965d)
+
+## [v3.4.0](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.3.3...v3.4.0) - 2026-11-29
 
 ### Merged
 
