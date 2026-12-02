@@ -88,7 +88,7 @@ describe('MarkdownIndexGenerator', () => {
     await MarkdownIndexGenerator(file);
 
     expect(await fs.readFile(file, 'utf8')).toEqual(content);
-    expect(console.log).toHaveBeenCalledWith(`No headings found in ${file}, file not updated.`);
+    expect(console.log).toHaveBeenCalledWith(`File ${file} not updated: no headings found`);
     expect(process.exit).toHaveBeenCalledWith(0);
   });
 
@@ -110,7 +110,7 @@ describe('MarkdownIndexGenerator', () => {
 
     await MarkdownIndexGenerator(file);
 
-    expect(console.error).toHaveBeenCalledWith('Error: EACCES: permission denied');
+    expect(console.error).toHaveBeenCalledWith(`File ${file} not updated: EACCES: permission denied`);
     expect(process.exit).toHaveBeenCalledWith(1);
   });
 });
