@@ -33,13 +33,13 @@ export const MarkdownIndexGenerator = async(file: string, flags?: Flags) => {
 
   if (!flags?.dryRun) {
     if (!parser.canReplaceOriginal()) {
-      console.log(`No headings found in ${file}, file not updated.`);
+      console.log(`File ${file} not updated: no headings found`);
       return process.exit(0);
     }
     try {
       await parser.replaceOriginal();
     } catch (error) {
-      console.error(`Error: ${error instanceof Error ? error.message : error}`);
+      console.error(`File ${file} not updated: ${error instanceof Error ? error.message : error}`);
       return process.exit(1);
     }
     console.log(`File ${file} updated!`);

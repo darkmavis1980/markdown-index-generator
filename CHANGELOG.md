@@ -1,6 +1,17 @@
 # Changelog
 
-## [v3.4.2](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.1...v3.4.2)
+## [v3.4.3](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.2...v3.4.3)
+
+### Merged
+
+- Place the index before the first H2–H6 heading and skip code blocks [`#94`](https://github.com/darkmavis1980/markdown-index-generator/pull/94)
+
+### Commits
+
+- docs: add development instructions to README [`04a94c4`](https://github.com/darkmavis1980/markdown-index-generator/commit/04a94c4236b25eb881c898a32ade6f83e69750de)
+- fix: improve error messages for file update failures in MarkdownIndexGenerator [`38651e0`](https://github.com/darkmavis1980/markdown-index-generator/commit/38651e07f08bcb0d88b4e92c9be0af9d05f2148d)
+
+## [v3.4.2](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.1...v3.4.2) - 2026-11-30
 
 ### Commits
 
