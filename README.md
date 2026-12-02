@@ -67,3 +67,15 @@ Hello
 ```
 
 > If you don't add the index tags, the script will automatically put the index before the first Heading 2 in the document. It is recommended to add the tags to properly control where the index will be added.
+
+## Development
+
+The CLI runs the compiled JavaScript in the `lib` directory, which is not committed to the repository. If you clone the project, build it before running the CLI:
+
+```sh-session
+$ npm install
+$ npm run build
+$ ./bin/run <MarkDown.md> --dry-run
+```
+
+Use `npm run build:watch` to rebuild on every change, and `npm test` to run the tests.
