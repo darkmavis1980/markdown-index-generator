@@ -141,6 +141,105 @@ describe('MarkdownParser (Class)', () => {
       expect(result[1]).toEqual('2. [Heading 2](#2-heading-2)');
     });
 
+    it('should keep bullet list formatting for non-sequential or mixed numbered headings (issue #76)', () => {
+      const parser = new MarkdownParser(mockFile);
+      const mockHeadings = [
+        '## 1. A',
+        '### 2. B',
+        '#### 3. C',
+        '## 4. D',
+        '### 4.1 E',
+        '#### 4.1.1 F',
+        '### 5. G',
+        '#### 5. H',
+      ];
+      expect(parser.parseHeadings(mockHeadings)).toEqual([
+        '- [1. A](#1-a)',
+        '  - [2. B](#2-b)',
+        '    - [3. C](#3-c)',
+        '- [4. D](#4-d)',
+        '  - [4.1 E](#41-e)',
+        '    - [4.1.1 F](#411-f)',
+        '  - [5. G](#5-g)',
+        '    - [5. H](#5-h)',
+      ]);
+    });
+
+    it('should fall back to bullets for lone, non-1-based, duplicate, zero-padded, mixed, or empty-label numbered headings', () => {
+      const parser = new MarkdownParser(mockFile);
+      expect(parser.parseHeadings(['## 1. Only'])).toEqual(['- [1. Only](#1-only)']);
+      expect(parser.parseHeadings(['## 2025. Review', '## 2026. Roadmap'])).toEqual([
+        '- [2025. Review](#2025-review)',
+        '- [2026. Roadmap](#2026-roadmap)',
+      ]);
+      expect(parser.parseHeadings(['## 1. First', '## 1. Duplicate'])).toEqual([
+        '- [1. First](#1-first)',
+        '- [1. Duplicate](#1-duplicate)',
+      ]);
+      expect(parser.parseHeadings(['## 01. First', '## 02. Second'])).toEqual([
+        '- [01. First](#01-first)',
+        '- [02. Second](#02-second)',
+      ]);
+      expect(parser.parseHeadings(['## 1. First', '## 2. Second', '## Appendix'])).toEqual([
+        '- [1. First](#1-first)',
+        '- [2. Second](#2-second)',
+        '- [Appendix](#appendix)',
+      ]);
+      expect(parser.parseHeadings(['## 1.  ', '## 2. Second'])).toEqual(['- [1. ](#1)', '- [2. Second](#2-second)']);
+    });
+
+    it('should indent nested items by parent marker width for valid sequential numbered lists', () => {
+      const parser = new MarkdownParser(mockFile);
+      const mockHeadings = [
+        '## 1. Setup',
+        '### Install',
+        '### Configure',
+        '## 2. Usage',
+        '### 1. Basic',
+        '#### Example',
+        '### 2. Advanced',
+      ];
+      expect(parser.parseHeadings(mockHeadings)).toEqual([
+        '1. [Setup](#1-setup)',
+        '   - [Install](#install)',
+        '   - [Configure](#configure)',
+        '2. [Usage](#2-usage)',
+        '   1. [Basic](#1-basic)',
+        '      - [Example](#example)',
+        '   2. [Advanced](#2-advanced)',
+      ]);
+    });
+
+    it('should align child indentation with multi-digit ordered markers and skipped levels', () => {
+      const parser = new MarkdownParser(mockFile);
+      const mockHeadings = [
+        ...Array.from({ length: 9 }, (_, i) => `## ${i + 1}. Step ${i + 1}`),
+        '### Note 9',
+        '## 10. Step 10',
+        '### Note 10',
+        '##### Deep Note',
+      ];
+      const result = parser.parseHeadings(mockHeadings);
+      expect(result[8]).toEqual('9. [Step 9](#9-step-9)');
+      expect(result[9]).toEqual('   - [Note 9](#note-9)');
+      expect(result[10]).toEqual('10. [Step 10](#10-step-10)');
+      expect(result[11]).toEqual('    - [Note 10](#note-10)');
+      expect(result[12]).toEqual('        - [Deep Note](#deep-note)');
+    });
+
+    it('should preserve sequential numbered lists independently under separate parent sections', () => {
+      const parser = new MarkdownParser(mockFile);
+      const mockHeadings = ['## Part A', '### 1. First', '### 2. Second', '## Part B', '### 1. Alpha', '### 2. Beta'];
+      expect(parser.parseHeadings(mockHeadings)).toEqual([
+        '- [Part A](#part-a)',
+        '  1. [First](#1-first)',
+        '  2. [Second](#2-second)',
+        '- [Part B](#part-b)',
+        '  1. [Alpha](#1-alpha)',
+        '  2. [Beta](#2-beta)',
+      ]);
+    });
+
     it('should handle headings with multiple spaces', () => {
       const parser = new MarkdownParser(mockFile);
       const mockHeadings = ['##    Heading  With   Extra    Spaces', '## Normal Heading'];
@@ -200,6 +299,17 @@ describe('MarkdownParser (Class)', () => {
       const result = await parser.parse();
       expect(result.length).toBeGreaterThanOrEqual(5);
       expect(result[0]).toEqual('- [Heading 2](#heading-2)');
+    });
+
+    it('should parse numbered.md fixture into a nested ordered list', async () => {
+      const parser = new MarkdownParser(mockNumberedFile);
+      const result = await parser.parse();
+      expect(result).toEqual([
+        '- [Numbered list](#numbered-list)',
+        '  1. [The first](#1-the-first)',
+        '  2. [The Second](#2-the-second)',
+        '  3. [The Third](#3-the-third)',
+      ]);
     });
 
     it('should handle headings with excessive whitespace', async () => {

@@ -4,6 +4,13 @@ import { isFileValid } from '../lib/file.js';
 import { replaceTag } from '../lib/tags.js';
 import { INDEX_TAG } from '../constants.js';
 
+interface ParsedHeading {
+  textHeading: string;
+  linkPermalink: string;
+  indents: number;
+  detectedStyle: string;
+}
+
 export class MarkdownParser {
   /**
    * The MarkDown filename
@@ -91,24 +98,83 @@ export class MarkdownParser {
   parseHeadings(links: string[]): string[] {
     const currentTitle = this.title.replace(/##\s/gim, '').toLocaleLowerCase().trim();
     const slugger = new Slugger();
-    return links
-      .map(heading => {
-        const textHeading: string = heading.replace(/\s+/g, ' ').replace(/^#+\s/, '');
-        const linkPermalink = slugger.slug(stringToPermalink(textHeading));
-        if (textHeading.toLocaleLowerCase() === 'index' || textHeading.toLocaleLowerCase() === currentTitle) {
-          return '';
-        }
+    const parsed: ParsedHeading[] = [];
 
-        // Only count the leading hashes, so that titles like "C# basics" don't affect the indentation
-        const hashes = heading.match(/^#*/)?.[0].length ?? 0;
-        const indents = hashes <= 2 ? 0 : hashes - 2;
-        const listStyle = this.getListStyle(textHeading);
-        // Only numbered headings carry their list marker in the text, so only strip it for those
-        const linkText = listStyle === '- ' ? textHeading : textHeading.slice(listStyle.length);
-        const link = `${'  '.repeat(indents)}${listStyle}[${linkText}](#${linkPermalink})`;
-        return link;
-      })
-      .filter(heading => heading !== '');
+    for (const heading of links) {
+      const textHeading: string = heading.replace(/\s+/g, ' ').replace(/^#+\s/, '');
+      const linkPermalink = slugger.slug(stringToPermalink(textHeading));
+      if (textHeading.toLocaleLowerCase() === 'index' || textHeading.toLocaleLowerCase() === currentTitle) {
+        continue;
+      }
+
+      // Only count the leading hashes, so that titles like "C# basics" don't affect the indentation
+      const hashes = heading.match(/^#*/)?.[0].length ?? 0;
+      const indents = hashes <= 2 ? 0 : hashes - 2;
+      parsed.push({
+        textHeading,
+        linkPermalink,
+        indents,
+        detectedStyle: this.getListStyle(textHeading),
+      });
+    }
+
+    // Group sibling headings at each nesting level under their current parent
+    const siblingGroups: number[][] = [];
+    const activeGroupByLevel = new Map<number, number[]>();
+    for (let i = 0; i < parsed.length; i++) {
+      const level = parsed[i].indents;
+      for (const openLevel of activeGroupByLevel.keys()) {
+        if (openLevel > level) {
+          activeGroupByLevel.delete(openLevel);
+        }
+      }
+      let group = activeGroupByLevel.get(level);
+      if (!group) {
+        group = [];
+        siblingGroups.push(group);
+        activeGroupByLevel.set(level, group);
+      }
+      group.push(i);
+    }
+
+    // Only emit a Markdown ordered list when every sibling in a group forms a contiguous
+    // 1-based sequence of 2+ headings with non-empty text after the number; otherwise fall
+    // back to bullets so non-sequential or mixed numbered headings keep their original labels
+    const useOrderedMarker = new Set<number>();
+    for (const group of siblingGroups) {
+      if (group.length < 2) {
+        continue;
+      }
+      const isSequentialNumberedList = group.every((entryIndex, position) => {
+        const entry = parsed[entryIndex];
+        const expectedMarker = `${position + 1}. `;
+        return (
+          entry.detectedStyle === expectedMarker && entry.textHeading.slice(expectedMarker.length).trim().length > 0
+        );
+      });
+      if (isSequentialNumberedList) {
+        for (const entryIndex of group) {
+          useOrderedMarker.add(entryIndex);
+        }
+      }
+    }
+
+    // Track each open ancestor's marker width so nested items under ordered markers
+    // (e.g. "1. " = 3 chars, "10. " = 4 chars) satisfy CommonMark list-nesting rules
+    const ancestorWidths: number[] = [];
+    return parsed.map((entry, index) => {
+      const listStyle = useOrderedMarker.has(index) ? entry.detectedStyle : '- ';
+      let indentSpaces = 0;
+      for (let level = 0; level < entry.indents; level++) {
+        indentSpaces += ancestorWidths[level] ?? 2;
+      }
+      ancestorWidths[entry.indents] = listStyle.length;
+      ancestorWidths.length = entry.indents + 1;
+
+      // Only numbered headings rendered as ordered items carry their list marker in the text
+      const linkText = listStyle === '- ' ? entry.textHeading : entry.textHeading.slice(listStyle.length);
+      return `${' '.repeat(indentSpaces)}${listStyle}[${linkText}](#${entry.linkPermalink})`;
+    });
   }
 
   /**
