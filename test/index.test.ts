@@ -98,7 +98,7 @@ describe('MarkdownIndexGenerator', () => {
     await MarkdownIndexGenerator(file);
 
     expect(await fs.readFile(file, 'utf8')).toEqual(
-      '# Main Title\n\nIntro text.\n\n<!-- index-start -->\n## Index\n\n  - [Only H3](#only-h3)\n<!-- index-end -->\n\n### Only H3\n\nBody.\n',
+      '# Main Title\n\nIntro text.\n\n<!-- index-start -->\n## Index\n\n- [Only H3](#only-h3)\n<!-- index-end -->\n\n### Only H3\n\nBody.\n',
     );
     expect(process.exit).toHaveBeenCalledWith(0);
   });
