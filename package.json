@@ -1,7 +1,7 @@
 {
   "name": "md-index-generator",
   "description": "Parses a markdown document and creates an index based on headings",
-  "version": "3.4.3",
+  "version": "3.4.4",
   "author": "Alessio Michelini",
   "type": "module",
   "bin": {
@@ -11,20 +11,20 @@
   "dependencies": {
     "commander": "^15.1.0",
     "tslib": "^2.9.1",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.18"
   },
   "devDependencies": {
     "@eslint/js": "^9.23.0",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@typescript-eslint/parser": "^8.28.0",
     "@vitest/coverage-v8": "^5.1.0",
     "auto-changelog": "^2.7.0",
     "eslint": "^9.39.5",
     "eslint-plugin-import": "^2.32.0",
-    "globals": "^17.14.0",
-    "prettier": "^3.10.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.74.0",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.0"
   },
   "engines": {
