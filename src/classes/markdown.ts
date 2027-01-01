@@ -166,7 +166,7 @@ export class MarkdownParser {
       const listStyle = useOrderedMarker.has(index) ? entry.detectedStyle : '- ';
       let indentSpaces = 0;
       for (let level = 0; level < entry.indents; level++) {
-        indentSpaces += ancestorWidths[level] ?? 2;
+        indentSpaces += ancestorWidths[level] ?? 0;
       }
       ancestorWidths[entry.indents] = listStyle.length;
       ancestorWidths.length = entry.indents + 1;

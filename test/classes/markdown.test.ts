@@ -224,7 +224,16 @@ describe('MarkdownParser (Class)', () => {
       expect(result[9]).toEqual('   - [Note 9](#note-9)');
       expect(result[10]).toEqual('10. [Step 10](#10-step-10)');
       expect(result[11]).toEqual('    - [Note 10](#note-10)');
-      expect(result[12]).toEqual('        - [Deep Note](#deep-note)');
+      expect(result[12]).toEqual('      - [Deep Note](#deep-note)');
+    });
+
+    it('should not over-indent when heading levels skip from H2 to H5', () => {
+      const parser = new MarkdownParser(mockFile);
+      expect(parser.parseHeadings(['## 1. Setup', '##### Detail', '## 2. Usage'])).toEqual([
+        '1. [Setup](#1-setup)',
+        '   - [Detail](#detail)',
+        '2. [Usage](#2-usage)',
+      ]);
     });
 
     it('should preserve sequential numbered lists independently under separate parent sections', () => {
