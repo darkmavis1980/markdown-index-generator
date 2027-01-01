@@ -1,6 +1,16 @@
 # Changelog
 
-## [v3.4.3](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.2...v3.4.3)
+## [v3.4.4](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.3...v3.4.4)
+
+### Merged
+
+- Chore/pr94 feedback [`#95`](https://github.com/darkmavis1980/markdown-index-generator/pull/95)
+
+### Commits
+
+- chore: update dependencies in package.json [`2370fc8`](https://github.com/darkmavis1980/markdown-index-generator/commit/2370fc8e92770806ab292f4851a79d5fcbef3a74)
+
+## [v3.4.3](https://github.com/darkmavis1980/markdown-index-generator/compare/v3.4.2...v3.4.3) - 2026-12-02
 
 ### Merged
 
